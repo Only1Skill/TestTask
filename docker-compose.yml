@@ -1,0 +1,83 @@
+services:
+  postgres0:
+    image: postgres:16-alpine
+    container_name: test-task-postgres-0
+    environment:
+      POSTGRES_DB: router_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - postgres0-data:/var/lib/postgresql/data
+
+  postgres1:
+    image: postgres:16-alpine
+    container_name: test-task-postgres-1
+    environment:
+      POSTGRES_DB: router_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5434:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - postgres1-data:/var/lib/postgresql/data
+
+  postgres2:
+    image: postgres:16-alpine
+    container_name: test-task-postgres-2
+    environment:
+      POSTGRES_DB: router_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5435:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - postgres2-data:/var/lib/postgresql/data
+
+  app:
+    build: .
+    container_name: test-task-app
+    environment:
+      DB0_NAME: db0
+      DB0_URL: jdbc:postgresql://postgres0:5432/router_db
+      DB0_USER: postgres
+      DB0_PASSWORD: postgres
+      DB1_NAME: db1
+      DB1_URL: jdbc:postgresql://postgres1:5432/router_db
+      DB1_USER: postgres
+      DB1_PASSWORD: postgres
+      DB2_NAME: db2
+      DB2_URL: jdbc:postgresql://postgres2:5432/router_db
+      DB2_USER: postgres
+      DB2_PASSWORD: postgres
+      ROUTING_ALGORITHM: MODULO
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres0:
+        condition: service_healthy
+      postgres1:
+        condition: service_healthy
+      postgres2:
+        condition: service_healthy
+
+volumes:
+  postgres0-data:
+  postgres1-data:
+  postgres2-data:
