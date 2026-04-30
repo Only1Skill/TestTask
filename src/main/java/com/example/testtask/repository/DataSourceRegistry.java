@@ -1,7 +1,6 @@
 package com.example.testtask.repository;
 
 import com.zaxxer.hikari.HikariDataSource;
-import lombok.Getter;
 
 import java.util.List;
 

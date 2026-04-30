@@ -15,11 +15,7 @@ public record ErrorResponse(
         return new ErrorResponse(Instant.now(), status, error, message, path, Map.of());
     }
 
-    public static ErrorResponse validation(int status,
-                                           String error,
-                                           String message,
-                                           String path,
-                                           Map<String, String> validationErrors) {
+    public static ErrorResponse validation(int status, String error, String message, String path, Map<String, String> validationErrors) {
         return new ErrorResponse(Instant.now(), status, error, message, path, validationErrors);
     }
 }

@@ -12,28 +12,27 @@ import java.util.UUID;
 public class DataRecordRepository {
 
     public StoredDataRecord save(DatabaseTarget target, CreateDataRecordRequest request) {
-        UUID id = UUID.randomUUID();
-
         MapSqlParameterSource parameters = new MapSqlParameterSource()
-                .addValue("id", id)
                 .addValue("type", request.type())
                 .addValue("randomText", request.randomText());
 
-        Timestamp createdAt = target.jdbcTemplate().queryForObject("""
-                INSERT INTO data_records (id, type, random_text)
-                VALUES (:id, :type, :randomText)
-                RETURNING created_at
-                """, parameters, Timestamp.class);
+        return target.jdbcTemplate().queryForObject("""
+                INSERT INTO data_records (type, random_text)
+                VALUES (:type, :randomText)
+                RETURNING id, created_at
+                """, parameters, (resultSet, rowNum) -> {
+            UUID id = resultSet.getObject("id", UUID.class);
+            Timestamp createdAt = resultSet.getTimestamp("created_at");
+            Instant createdAtInstant = createdAt == null ? Instant.now() : createdAt.toInstant();
 
-        Instant createdAtInstant = createdAt == null ? Instant.now() : createdAt.toInstant();
-
-        return new StoredDataRecord(
-                id,
-                request.type(),
-                request.randomText(),
-                target.index(),
-                target.name(),
-                createdAtInstant
-        );
+            return new StoredDataRecord(
+                    id,
+                    request.type(),
+                    request.randomText(),
+                    target.index(),
+                    target.name(),
+                    createdAtInstant
+            );
+        });
     }
 }
